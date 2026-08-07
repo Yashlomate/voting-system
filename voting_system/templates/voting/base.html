@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>{% block title %}EVM India – Online Voting System{% endblock %}</title>
+  {% load static %}
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+  {% block extra_head %}{% endblock %}
+</head>
+<body>
+
+<nav class="navbar">
+  <a href="{% url 'home' %}" class="navbar-brand">
+    <div class="brand-flag">
+      <div class="flag-saffron"></div>
+      <div class="flag-white"></div>
+      <div class="flag-green"></div>
+    </div>
+    <div class="brand-text">
+      EVM India
+      <span class="brand-sub">Election Commission of India</span>
+    </div>
+  </a>
+  <div class="nav-links">
+    <a href="{% url 'home' %}" class="nav-link">Home</a>
+    <a href="{% url 'live_results' %}" class="nav-link">
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span> Results
+    </a>
+    <a href="{% url 'admin_dashboard' %}" class="nav-link">Dashboard</a>
+    <a href="{% url 'verify_voter' %}" class="nav-link vote-btn">🗳️ Cast Vote</a>
+  </div>
+</nav>
+
+<div class="tricolor-bar"></div>
+
+{% block content %}{% endblock %}
+
+<footer>
+  <p><strong>EVM India</strong> – Secure Online Voting System | Election Commission of India</p>
+  <p style="margin-top:8px; font-size:0.8rem;">🔒 End-to-end encrypted | Aadhaar verified | One Citizen One Vote</p>
+</footer>
+
+{% block extra_scripts %}{% endblock %}
+</body>
+</html>

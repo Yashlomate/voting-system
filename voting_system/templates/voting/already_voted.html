@@ -1,0 +1,18 @@
+{% extends 'voting/base.html' %}
+{% block title %}Already Voted – EVM India{% endblock %}
+
+{% block content %}
+<div class="success-page">
+  <div style="font-size:5rem; margin-bottom:1.5rem;">⚠️</div>
+  <h1 style="color:var(--saffron);">You Have Already Voted</h1>
+  {% if voter %}
+  <p>Our records show that <strong>{{ voter.full_name }}</strong> has already cast their vote in this election.</p>
+  {% else %}
+  <p>This voter has already cast their vote in this election. One citizen, one vote.</p>
+  {% endif %}
+  <div style="display:flex; gap:12px; justify-content:center; margin-top:32px; flex-wrap:wrap;">
+    <a href="{% url 'live_results' %}" class="btn btn-primary">📊 View Live Results</a>
+    <a href="{% url 'home' %}" class="btn" style="background:white; color:var(--navy); border:2px solid var(--border);">🏠 Go Home</a>
+  </div>
+</div>
+{% endblock %}

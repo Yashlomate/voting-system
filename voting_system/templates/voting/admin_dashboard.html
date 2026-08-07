@@ -1,0 +1,95 @@
+{% extends 'voting/base.html' %}
+{% block title %}Admin Dashboard – EVM India{% endblock %}
+
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--navy),var(--navy-light)); padding:32px 2rem; color:white;">
+  <div class="container">
+    <h1 style="font-size:1.8rem; font-weight:800;">📋 Election Control Dashboard</h1>
+    <p style="opacity:0.8; margin-top:4px;">Real-time overview of the election</p>
+  </div>
+</div>
+<div class="tricolor-bar"></div>
+
+<div class="container section">
+  <div class="stats-grid" style="padding:0 0 32px;">
+    <div class="stat-card saffron">
+      <div class="stat-number">{{ total_voters }}</div>
+      <div class="stat-label">Total Registered</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-number">{{ total_voted }}</div>
+      <div class="stat-label">Votes Cast</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ turnout }}%</div>
+      <div class="stat-label">Turnout</div>
+    </div>
+    <div class="stat-card blue">
+      <div class="stat-number">{{ total_candidates }}</div>
+      <div class="stat-label">Candidates</div>
+    </div>
+  </div>
+
+  <!-- Turnout Progress -->
+  <div class="card" style="margin-bottom:28px;">
+    <div class="card-body">
+      <h3 style="font-weight:700; margin-bottom:16px; color:var(--navy);">🗳️ Overall Voter Turnout</h3>
+      <div style="display:flex; align-items:center; gap:16px;">
+        <div style="flex:1; background:#f0f0f0; height:28px; border-radius:14px; overflow:hidden;">
+          <div style="height:100%; background:linear-gradient(to right,var(--saffron),var(--green)); width:{{ turnout }}%; border-radius:14px; transition:width 1s;"></div>
+        </div>
+        <span style="font-size:1.3rem; font-weight:800; color:var(--navy);">{{ turnout }}%</span>
+      </div>
+      <div style="display:flex; justify-content:space-between; font-size:0.8rem; color:var(--muted); margin-top:6px;">
+        <span>0 Votes</span>
+        <span>{{ total_voted }} voted of {{ total_voters }}</span>
+        <span>{{ total_voters }} Total</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Votes -->
+  <div class="card">
+    <div class="card-header">
+      <h2>Recent Vote Activity</h2>
+      <p>Last 20 votes cast (anonymized)</p>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>#</th>
+            <th>Voter Name</th>
+            <th>Candidate</th>
+            <th>Party</th>
+            <th>Village</th>
+            <th>Time</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for record in recent_votes %}
+          <tr>
+            <td>{{ forloop.counter }}</td>
+            <td>{{ record.voter.full_name }}</td>
+            <td>{{ record.candidate.full_name }}</td>
+            <td>
+              <span class="party-badge" style="background:{{ record.candidate.party.color }}">
+                {{ record.candidate.party.abbreviation }}
+              </span>
+            </td>
+            <td>{{ record.location_village.name }}</td>
+            <td style="font-size:0.8rem; color:var(--muted);">{{ record.timestamp|date:"d M Y H:i" }}</td>
+          </tr>
+          {% empty %}
+          <tr><td colspan="6" style="text-align:center; padding:32px; color:var(--muted);">No votes cast yet.</td></tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+  <div style="margin-top:20px; display:flex; gap:12px;">
+    <a href="/admin/" class="btn btn-primary">⚙️ Django Admin Panel</a>
+    <a href="{% url 'live_results' %}" class="btn btn-saffron">📊 Live Results</a>
+  </div>
+</div>
+{% endblock %}

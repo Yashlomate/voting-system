@@ -1,0 +1,144 @@
+{% extends 'voting/base.html' %}
+{% block title %}Voter Verification – EVM India{% endblock %}
+
+{% block content %}
+<div style="background: linear-gradient(135deg, var(--navy), var(--navy-light)); padding: 40px 2rem; color: white;">
+  <div class="container">
+    <h1 style="font-size:1.8rem; font-weight:800;">🪪 Voter Identity Verification</h1>
+    <p style="opacity:0.8; margin-top:6px;">Enter your government-issued documents to verify your identity</p>
+  </div>
+</div>
+<div class="tricolor-bar"></div>
+
+<div class="verify-layout">
+  <div>
+    {% if errors %}
+    <div class="alert alert-danger">
+      <strong>⚠️ Verification Failed</strong>
+      <ul style="margin-top:8px; padding-left:20px;">
+        {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <div class="card">
+      <div class="card-header">
+        <h2>Identity Documents</h2>
+        <p>All three documents must match the Election Commission database</p>
+      </div>
+      <div class="card-body">
+        <form method="post" action="{% url 'verify_voter' %}" autocomplete="off">
+          {% csrf_token %}
+
+          <div class="form-group">
+            <label class="form-label">
+              🔷 Aadhar Card Number
+              <span class="badge">REQUIRED</span>
+            </label>
+            <input type="text" name="aadhar" class="form-input"
+                   placeholder="XXXX XXXX XXXX"
+                   maxlength="12"
+                   pattern="\d{12}"
+                   required
+                   value="{{ request.POST.aadhar|default:'' }}"
+                   oninput="this.value=this.value.replace(/\D/g,'').slice(0,12)">
+            <div class="form-hint">Enter your 12-digit Aadhaar number (numbers only)</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              🟠 PAN Card Number
+              <span class="badge">REQUIRED</span>
+            </label>
+            <input type="text" name="pan" class="form-input"
+                   placeholder="ABCDE1234F"
+                   maxlength="10"
+                   pattern="[A-Z]{5}[0-9]{4}[A-Z]"
+                   required
+                   value="{{ request.POST.pan|default:'' }}"
+                   oninput="this.value=this.value.toUpperCase().slice(0,10)">
+            <div class="form-hint">Format: 5 letters + 4 digits + 1 letter (e.g., ABCDE1234F)</div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">
+              🟢 Voter ID Card Number
+              <span class="badge">REQUIRED</span>
+            </label>
+            <input type="text" name="voter_id" class="form-input"
+                   placeholder="ABC1234567"
+                   maxlength="10"
+                   pattern="[A-Z]{3}[0-9]{7}"
+                   required
+                   value="{{ request.POST.voter_id|default:'' }}"
+                   oninput="this.value=this.value.toUpperCase().slice(0,10)">
+            <div class="form-hint">Format: 3 letters + 7 digits (e.g., MH1234567 or ABC1234567)</div>
+          </div>
+
+          <div style="background:#fff8e6; border-radius:8px; padding:16px; margin-bottom:24px; border-left:4px solid #ffc107;">
+            <p style="font-size:0.85rem; color:#856404;">
+              <strong>⚠️ Important:</strong> Your documents are verified against the official voter database.
+              Any mismatch will result in verification failure. One Aadhar = One Vote.
+            </p>
+          </div>
+
+          <button type="submit" class="btn btn-primary btn-lg btn-block">
+            🔍 Verify Identity & Proceed
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Sidebar -->
+  <div>
+    <div class="info-card">
+      <h3>📋 Verification Steps</h3>
+      <ul class="step-list">
+        <li>
+          <div class="step-num">1</div>
+          <div><strong>Aadhar Check</strong> – 12-digit number matched against UIDAI database</div>
+        </li>
+        <li>
+          <div class="step-num">2</div>
+          <div><strong>PAN Check</strong> – PAN linked to same Aadhar record</div>
+        </li>
+        <li>
+          <div class="step-num">3</div>
+          <div><strong>Voter ID Check</strong> – Voter ID matches same registered citizen</div>
+        </li>
+        <li>
+          <div class="step-num">4</div>
+          <div><strong>Duplicate Check</strong> – System ensures no double voting</div>
+        </li>
+        <li>
+          <div class="step-num">5</div>
+          <div><strong>Location Filter</strong> – Your area's candidates are displayed</div>
+        </li>
+      </ul>
+    </div>
+
+    <div class="info-card" style="margin-top:20px;">
+      <h3>🔒 Security Note</h3>
+      <p style="font-size:0.85rem; color:var(--muted); line-height:1.6;">
+        All document verifications are encrypted end-to-end. We do not store document images.
+        Your vote is anonymous – only the count is recorded, not your identity linked to candidate.
+      </p>
+    </div>
+
+    <div class="info-card" style="margin-top:20px; border-top:4px solid var(--saffron);">
+      <h3>📌 Test Credentials</h3>
+      <p style="font-size:0.8rem; color:var(--muted); margin-bottom:12px;">Use these to test the system:</p>
+      <div style="background:#f8f9ff; padding:12px; border-radius:8px; font-family:'Courier New',monospace; font-size:0.78rem; line-height:2;">
+        <strong>Aadhar:</strong> 123456789012<br>
+        <strong>PAN:</strong> ABCDE1234F<br>
+        <strong>Voter ID:</strong> MH1234567<br>
+        <hr style="margin:8px 0; border-color:var(--border);">
+        <strong>Aadhar:</strong> 234567890123<br>
+        <strong>PAN:</strong> BCDFE2345G<br>
+        <strong>Voter ID:</strong> MH2345678
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

@@ -1,0 +1,279 @@
+{% extends 'voting/base.html' %}
+{% block title %}Live Results – EVM India{% endblock %}
+
+{% block extra_head %}
+<style>
+.filter-bar { background:white; padding:20px 28px; border-radius:var(--radius); box-shadow:var(--shadow); margin-bottom:28px; }
+.filter-row { display:flex; gap:16px; flex-wrap:wrap; align-items:flex-end; }
+.filter-group { flex:1; min-width:160px; }
+.filter-group label { font-size:0.8rem; font-weight:600; color:var(--muted); display:block; margin-bottom:6px; text-transform:uppercase; }
+.filter-group select { width:100%; padding:10px 12px; border:2px solid var(--border); border-radius:8px; font-size:0.9rem; background:white; }
+.filter-group select:focus { outline:none; border-color:var(--navy); }
+</style>
+{% endblock %}
+
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--navy),var(--navy-light)); padding:32px 2rem; color:white;">
+  <div class="container">
+    <div style="display:flex; align-items:center; gap:16px; flex-wrap:wrap;">
+      <div>
+        <h1 style="font-size:1.8rem; font-weight:800;">📊 Live Election Results</h1>
+        <p style="opacity:0.8; margin-top:4px;">Vote counts update automatically every 5 seconds</p>
+      </div>
+      <span class="live-badge" style="margin-left:auto;"><span class="live-dot"></span>LIVE</span>
+    </div>
+  </div>
+</div>
+<div class="tricolor-bar"></div>
+
+<div class="container section">
+
+  <!-- Summary Stats -->
+  <div class="stats-grid" style="padding:0 0 32px;">
+    <div class="stat-card saffron">
+      <div class="stat-number" id="total-votes">{{ total_votes }}</div>
+      <div class="stat-label">Total Votes Cast</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-number">{{ candidates|length }}</div>
+      <div class="stat-label">Candidates</div>
+    </div>
+    <div class="stat-card green">
+      <div class="stat-number">{{ state_stats|length }}</div>
+      <div class="stat-label">States</div>
+    </div>
+  </div>
+
+  <!-- Location Filter -->
+  <div class="filter-bar">
+    <h3 style="font-size:1rem; font-weight:700; margin-bottom:16px; color:var(--navy);">📍 Filter Results by Location</h3>
+    <div class="filter-row">
+      <div class="filter-group">
+        <label>State</label>
+        <select id="f-state" onchange="filterChanged()">
+          <option value="">All States</option>
+          {% for s in states %}
+          <option value="{{ s.id }}" {% if selected_state_id == s.id|stringformat:"s" %}selected{% endif %}>{{ s.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>District</label>
+        <select id="f-district" onchange="filterChanged()">
+          <option value="">All Districts</option>
+          {% for d in districts %}
+          <option value="{{ d.id }}" {% if selected_district_id == d.id|stringformat:"s" %}selected{% endif %}>{{ d.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Taluka</label>
+        <select id="f-taluka" onchange="filterChanged()">
+          <option value="">All Talukas</option>
+          {% for t in talukas %}
+          <option value="{{ t.id }}" {% if selected_taluka_id == t.id|stringformat:"s" %}selected{% endif %}>{{ t.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+      <div class="filter-group">
+        <label>Village</label>
+        <select id="f-village" onchange="filterChanged()">
+          <option value="">All Villages</option>
+          {% for v in villages %}
+          <option value="{{ v.id }}" {% if selected_village_id == v.id|stringformat:"s" %}selected{% endif %}>{{ v.name }}</option>
+          {% endfor %}
+        </select>
+      </div>
+    </div>
+  </div>
+
+  <!-- Live Results Bars -->
+  <div class="results-bar-container" id="results-container">
+    <div style="display:flex; align-items:center; justify-content:space-between; margin-bottom:20px;">
+      <h2 style="font-size:1.2rem; font-weight:700; color:var(--navy);">Candidate-wise Results</h2>
+      <small style="color:var(--muted);">Last updated: <span id="last-updated">–</span></small>
+    </div>
+    <div id="results-list">
+      {% for c in candidates %}
+      <div class="result-row">
+        <div class="result-rank {% if forloop.counter == 1 %}first{% elif forloop.counter == 2 %}second{% elif forloop.counter == 3 %}third{% endif %}">
+          {% if forloop.counter == 1 %}🥇{% elif forloop.counter == 2 %}🥈{% elif forloop.counter == 3 %}🥉{% else %}{{ forloop.counter }}{% endif %}
+        </div>
+        <div class="result-info">
+          <div class="result-name">{{ c.full_name }}</div>
+          <div class="result-party">
+            <span class="party-badge" style="background:{{ c.party.color }}">{{ c.party.abbreviation }}</span>
+            {{ c.party.name }} &bull; {{ c.village.name }}
+          </div>
+        </div>
+        <div class="result-bar-wrap">
+          <div class="result-bar-bg">
+            <div class="result-bar" style="width:{% if total_votes > 0 %}{% widthratio c.vote_count total_votes 100 %}%{% else %}0%{% endif %}; background:{{ c.party.color }}"></div>
+          </div>
+        </div>
+        <div>
+          <div class="result-votes">{{ c.vote_count }}</div>
+          <div class="result-pct">{% if total_votes > 0 %}{% widthratio c.vote_count total_votes 100 %}%{% else %}0%{% endif %}</div>
+        </div>
+      </div>
+      {% empty %}
+      <p style="text-align:center; color:var(--muted); padding:40px 0;">No votes cast yet in this constituency.</p>
+      {% endfor %}
+    </div>
+  </div>
+
+  <!-- State-wise Summary -->
+  <div class="card">
+    <div class="card-header">
+      <h2>State-wise Voter Turnout</h2>
+    </div>
+    <div style="overflow-x:auto;">
+      <table class="table">
+        <thead>
+          <tr>
+            <th>State</th>
+            <th>Total Voters</th>
+            <th>Voted</th>
+            <th>Turnout</th>
+            <th>Total Votes</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for s in state_stats %}
+          <tr>
+            <td><strong>{{ s.state.name }}</strong></td>
+            <td>{{ s.total_voters }}</td>
+            <td>{{ s.voted }}</td>
+            <td>
+              <div style="display:flex; align-items:center; gap:10px;">
+                <div style="flex:1; background:#f0f0f0; height:12px; border-radius:6px; overflow:hidden;">
+                  <div style="height:100%; background:var(--green); width:{% if s.total_voters > 0 %}{% widthratio s.voted s.total_voters 100 %}%{% else %}0%{% endif %}; border-radius:6px;"></div>
+                </div>
+                <span style="font-size:0.85rem; font-weight:600;">{% if s.total_voters > 0 %}{% widthratio s.voted s.total_voters 100 %}%{% else %}0%{% endif %}</span>
+              </div>
+            </td>
+            <td><strong>{{ s.total_votes }}</strong></td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </div>
+
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+let stateId = '{{ selected_state_id }}';
+let districtId = '{{ selected_district_id }}';
+let talukaId = '{{ selected_taluka_id }}';
+let villageId = '{{ selected_village_id }}';
+
+function filterChanged() {
+  const s = document.getElementById('f-state').value;
+  const d = document.getElementById('f-district').value;
+  const t = document.getElementById('f-taluka').value;
+  const v = document.getElementById('f-village').value;
+
+  let url = '{% url "live_results" %}?';
+  if (s) url += `state=${s}&`;
+  if (d) url += `district=${d}&`;
+  if (t) url += `taluka=${t}&`;
+  if (v) url += `village=${v}&`;
+  window.location.href = url;
+}
+
+document.getElementById('f-state').addEventListener('change', async function() {
+  const sid = this.value;
+  if (!sid) { document.getElementById('f-district').innerHTML = '<option value="">All Districts</option>'; return; }
+  const res = await fetch(`/api/districts/?state_id=${sid}`);
+  const data = await res.json();
+  let opts = '<option value="">All Districts</option>';
+  data.districts.forEach(d => opts += `<option value="${d.id}">${d.name}</option>`);
+  document.getElementById('f-district').innerHTML = opts;
+  document.getElementById('f-taluka').innerHTML = '<option value="">All Talukas</option>';
+  document.getElementById('f-village').innerHTML = '<option value="">All Villages</option>';
+});
+
+document.getElementById('f-district').addEventListener('change', async function() {
+  const did = this.value;
+  if (!did) { document.getElementById('f-taluka').innerHTML = '<option value="">All Talukas</option>'; return; }
+  const res = await fetch(`/api/talukas/?district_id=${did}`);
+  const data = await res.json();
+  let opts = '<option value="">All Talukas</option>';
+  data.talukas.forEach(t => opts += `<option value="${t.id}">${t.name}</option>`);
+  document.getElementById('f-taluka').innerHTML = opts;
+  document.getElementById('f-village').innerHTML = '<option value="">All Villages</option>';
+});
+
+document.getElementById('f-taluka').addEventListener('change', async function() {
+  const tid = this.value;
+  if (!tid) { document.getElementById('f-village').innerHTML = '<option value="">All Villages</option>'; return; }
+  const res = await fetch(`/api/villages/?taluka_id=${tid}`);
+  const data = await res.json();
+  let opts = '<option value="">All Villages</option>';
+  data.villages.forEach(v => opts += `<option value="${v.id}">${v.name}</option>`);
+  document.getElementById('f-village').innerHTML = opts;
+});
+
+// Live poll every 5 seconds
+async function refreshResults() {
+  let url = '/api/vote-counts/?';
+  const s = document.getElementById('f-state').value;
+  const d = document.getElementById('f-district').value;
+  const t = document.getElementById('f-taluka').value;
+  const v = document.getElementById('f-village').value;
+  if (s) url += `state=${s}&`;
+  if (d) url += `district=${d}&`;
+  if (t) url += `taluka=${t}&`;
+  if (v) url += `village=${v}&`;
+
+  try {
+    const res = await fetch(url);
+    const data = await res.json();
+
+    document.getElementById('total-votes').textContent = data.total_votes;
+    const now = new Date(data.timestamp);
+    document.getElementById('last-updated').textContent = now.toLocaleTimeString();
+
+    if (data.candidates.length === 0) return;
+    const maxVotes = Math.max(...data.candidates.map(c => c.votes), 1);
+
+    let html = '';
+    const medals = ['🥇', '🥈', '🥉'];
+    const rankClass = ['first', 'second', 'third'];
+    data.candidates.forEach((c, i) => {
+      const pct = data.total_votes > 0 ? Math.round((c.votes / data.total_votes) * 100) : 0;
+      html += `
+        <div class="result-row">
+          <div class="result-rank ${rankClass[i] || ''}">
+            ${medals[i] || (i + 1)}
+          </div>
+          <div class="result-info">
+            <div class="result-name">${c.name}</div>
+            <div class="result-party">
+              <span class="party-badge" style="background:${c.color}">${c.party_abbr}</span>
+              ${c.party} &bull; ${c.village}
+            </div>
+          </div>
+          <div class="result-bar-wrap">
+            <div class="result-bar-bg">
+              <div class="result-bar" style="width:${pct}%; background:${c.color}"></div>
+            </div>
+          </div>
+          <div>
+            <div class="result-votes">${c.votes}</div>
+            <div class="result-pct">${pct}%</div>
+          </div>
+        </div>`;
+    });
+    document.getElementById('results-list').innerHTML = html;
+  } catch (e) {
+    console.error('Poll error:', e);
+  }
+}
+
+setInterval(refreshResults, 5000);
+</script>
+{% endblock %}

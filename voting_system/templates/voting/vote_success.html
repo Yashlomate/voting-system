@@ -1,0 +1,34 @@
+{% extends 'voting/base.html' %}
+{% block title %}Vote Cast Successfully – EVM India{% endblock %}
+
+{% block content %}
+<div class="success-page">
+  <div class="success-icon">🎉</div>
+  <h1>Vote Cast Successfully!</h1>
+  <p>
+    Your vote has been securely recorded for<br>
+    <strong style="color:var(--navy);">{{ candidate_name }}</strong> ({{ party_name }})
+  </p>
+  <div style="background:white; border-radius:var(--radius); padding:24px; box-shadow:var(--shadow); margin:32px 0; text-align:left;">
+    <h3 style="font-weight:700; margin-bottom:16px; color:var(--navy);">Vote Summary</h3>
+    <table style="width:100%; font-size:0.9rem;">
+      <tr>
+        <td style="color:var(--muted); padding:8px 0;">Candidate Voted For:</td>
+        <td style="font-weight:700;">{{ candidate_name }}</td>
+      </tr>
+      <tr>
+        <td style="color:var(--muted); padding:8px 0;">Party:</td>
+        <td>{{ party_name }}</td>
+      </tr>
+      <tr>
+        <td style="color:var(--muted); padding:8px 0;">Status:</td>
+        <td><span style="color:var(--green); font-weight:700;">✅ Confirmed & Recorded</span></td>
+      </tr>
+    </table>
+  </div>
+  <div style="display:flex; gap:12px; justify-content:center; flex-wrap:wrap;">
+    <a href="{% url 'live_results' %}" class="btn btn-primary btn-lg">📊 View Live Results</a>
+    <a href="{% url 'home' %}" class="btn" style="background:white; color:var(--navy); border:2px solid var(--border);">🏠 Go Home</a>
+  </div>
+</div>
+{% endblock %}

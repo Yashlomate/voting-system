@@ -1,0 +1,76 @@
+{% extends 'voting/base.html' %}
+{% block title %}EVM India – Secure Online Voting{% endblock %}
+
+{% block content %}
+<div class="hero">
+  <div class="hero-ashoka">☸</div>
+  <h1>भारत निर्वाचन आयोग<br><span>EVM India Voting Portal</span></h1>
+  <p>Secure, Transparent, and Verified Online Voting for Every Indian Citizen. Cast your vote from the comfort of your home.</p>
+  <div style="display:flex; gap:16px; justify-content:center; flex-wrap:wrap;">
+    <a href="{% url 'verify_voter' %}" class="btn btn-saffron btn-lg">🗳️ Cast Your Vote</a>
+    <a href="{% url 'live_results' %}" class="btn" style="background:rgba(255,255,255,0.15); color:white;">📊 Live Results</a>
+  </div>
+</div>
+
+<div class="tricolor-bar"></div>
+
+<div class="stats-grid">
+  <div class="stat-card saffron">
+    <div class="stat-number">{{ total_voters|default:"0" }}</div>
+    <div class="stat-label">Registered Voters</div>
+  </div>
+  <div class="stat-card green">
+    <div class="stat-number">{{ total_voted|default:"0" }}</div>
+    <div class="stat-label">Votes Cast</div>
+  </div>
+  <div class="stat-card blue">
+    <div class="stat-number">{{ total_candidates|default:"0" }}</div>
+    <div class="stat-label">Candidates</div>
+  </div>
+  <div class="stat-card">
+    <div class="stat-number">{{ turnout_percent }}%</div>
+    <div class="stat-label">Voter Turnout</div>
+  </div>
+</div>
+
+<div class="container">
+  <div class="section">
+    <h2 class="section-title">How It Works</h2>
+    <p class="section-subtitle">Three simple steps to cast your secure vote</p>
+
+    <div style="display:grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap:24px;">
+
+      <div class="card" style="border-top: 4px solid var(--saffron);">
+        <div class="card-body" style="text-align:center; padding:36px;">
+          <div style="font-size:3rem; margin-bottom:16px;">🪪</div>
+          <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:8px; color:var(--navy);">Step 1 – Document Verification</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">Enter your 12-digit Aadhar number, PAN card, and Voter ID. All three must match our database.</p>
+        </div>
+      </div>
+
+      <div class="card" style="border-top: 4px solid white; border: 2px solid var(--border); border-top: 4px solid var(--navy);">
+        <div class="card-body" style="text-align:center; padding:36px;">
+          <div style="font-size:3rem; margin-bottom:16px;">📍</div>
+          <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:8px; color:var(--navy);">Step 2 – Location Filtering</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">Candidates shown are exclusively from your State → District → Taluka → Village. No cross-location voting.</p>
+        </div>
+      </div>
+
+      <div class="card" style="border-top: 4px solid var(--green);">
+        <div class="card-body" style="text-align:center; padding:36px;">
+          <div style="font-size:3rem; margin-bottom:16px;">📊</div>
+          <h3 style="font-size:1.2rem; font-weight:700; margin-bottom:8px; color:var(--navy);">Step 3 – Live Count</h3>
+          <p style="color:var(--muted); font-size:0.9rem;">Vote counts update in real-time. Watch results update instantly at the Live Results page after your vote.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="section" style="background: linear-gradient(135deg,var(--navy),var(--navy-light)); border-radius:var(--radius); padding:48px; text-align:center; color:white; margin-bottom:40px;">
+    <h2 style="font-size:2rem; font-weight:800; margin-bottom:1rem;">Ready to Vote?</h2>
+    <p style="opacity:0.85; margin-bottom:2rem;">Keep your Aadhar Card, PAN Card, and Voter ID ready before proceeding.</p>
+    <a href="{% url 'verify_voter' %}" class="btn btn-saffron btn-lg">Verify & Cast Vote →</a>
+  </div>
+</div>
+{% endblock %}

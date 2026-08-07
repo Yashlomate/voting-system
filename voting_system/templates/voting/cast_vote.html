@@ -1,0 +1,115 @@
+{% extends 'voting/base.html' %}
+{% block title %}Cast Your Vote – EVM India{% endblock %}
+
+{% block content %}
+<div style="background:linear-gradient(135deg,var(--green),#0f6b06); padding:32px 2rem; color:white;">
+  <div class="container">
+    <h1 style="font-size:1.6rem; font-weight:800;">✅ Identity Verified – Cast Your Vote</h1>
+    <p style="opacity:0.85; margin-top:4px;">Select one candidate from your constituency</p>
+  </div>
+</div>
+<div class="tricolor-bar"></div>
+
+<div class="container section">
+
+  <!-- Voter Banner -->
+  <div class="voter-banner">
+    <div class="voter-avatar">👤</div>
+    <div class="voter-details">
+      <h3>{{ voter.full_name }}</h3>
+      <p>Voter ID: {{ voter.voter_id }} &nbsp;|&nbsp; Aadhar: ****{{ voter.aadhar_number|slice:"-4:" }}</p>
+      <div class="location-chips">
+        <span class="location-chip">{{ voter.state.name }}</span>
+        <span class="location-chip">{{ voter.district.name }}</span>
+        <span class="location-chip">{{ voter.taluka.name }}</span>
+        <span class="location-chip">{{ voter.village.name }}</span>
+      </div>
+    </div>
+  </div>
+
+  {% if error %}
+  <div class="alert alert-danger">⚠️ {{ error }}</div>
+  {% endif %}
+
+  <form method="post">
+    {% csrf_token %}
+    <input type="hidden" name="candidate_id" id="selected-candidate-id">
+
+    <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px;">
+      <div>
+        <h2 style="font-size:1.3rem; font-weight:700; color:var(--navy);">Your Constituency Candidates</h2>
+        <p style="color:var(--muted); font-size:0.875rem;">{{ voter.village.name }}, {{ voter.taluka.name }}, {{ voter.district.name }}</p>
+      </div>
+      <span class="live-badge"><span class="live-dot"></span>LIVE</span>
+    </div>
+
+    {% if candidates %}
+    <div class="candidates-grid">
+      {% for candidate in candidates %}
+      <div class="candidate-card" onclick="selectCandidate({{ candidate.id }}, this)">
+        <input type="radio" name="candidate_radio" value="{{ candidate.id }}">
+        <div class="selected-check">✓</div>
+        <div class="candidate-symbol">{{ candidate.party.symbol }}</div>
+        <div class="candidate-name">{{ candidate.full_name }}</div>
+        <div class="candidate-party">
+          <span class="party-badge" style="background:{{ candidate.party.color }}">{{ candidate.party.abbreviation }}</span>
+          &nbsp; {{ candidate.party.name }}
+        </div>
+        {% if candidate.manifesto %}
+        <p style="font-size:0.8rem; color:var(--muted); margin-top:8px; line-height:1.4;">{{ candidate.manifesto|truncatechars:80 }}</p>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <!-- Confirm Vote -->
+    <div id="confirm-panel" style="display:none; margin-top:28px; background:white; border-radius:var(--radius); padding:28px; box-shadow:var(--shadow); border: 2px solid var(--green);">
+      <h3 style="font-size:1.1rem; font-weight:700; margin-bottom:8px; color:var(--green);">✅ Confirm Your Vote</h3>
+      <p style="margin-bottom:8px; color:var(--muted);">You have selected:</p>
+      <div style="font-size:1.3rem; font-weight:800; color:var(--navy); margin-bottom:4px;" id="confirm-name">–</div>
+      <div style="color:var(--muted); margin-bottom:20px;" id="confirm-party">–</div>
+      <div style="background:#fff8e6; padding:12px; border-radius:8px; margin-bottom:20px; font-size:0.85rem; color:#856404;">
+        ⚠️ <strong>Warning:</strong> This action is permanent and cannot be undone. You can only vote once.
+      </div>
+      <div style="display:flex; gap:12px;">
+        <button type="submit" class="btn btn-green btn-lg" style="flex:1; justify-content:center;">
+          🗳️ Confirm & Submit Vote
+        </button>
+        <button type="button" onclick="cancelSelection()" class="btn" style="background:#f8f9fa; color:var(--text);">
+          Cancel
+        </button>
+      </div>
+    </div>
+
+    {% else %}
+    <div class="alert alert-warning">
+      ⚠️ <strong>No candidates found</strong> for your area ({{ voter.village.name }}, {{ voter.taluka.name }}, {{ voter.district.name }}, {{ voter.state.name }}).
+      Please contact your election office.
+    </div>
+    {% endif %}
+  </form>
+</div>
+{% endblock %}
+
+{% block extra_scripts %}
+<script>
+function selectCandidate(id, card) {
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+  card.classList.add('selected');
+  document.getElementById('selected-candidate-id').value = id;
+
+  const name = card.querySelector('.candidate-name').textContent;
+  const party = card.querySelector('.candidate-party').textContent.trim();
+  document.getElementById('confirm-name').textContent = name;
+  document.getElementById('confirm-party').textContent = party;
+  document.getElementById('confirm-panel').style.display = 'block';
+  document.getElementById('confirm-panel').scrollIntoView({ behavior: 'smooth', block: 'center' });
+}
+
+function cancelSelection() {
+  document.querySelectorAll('.candidate-card').forEach(c => c.classList.remove('selected'));
+  document.getElementById('selected-candidate-id').value = '';
+  document.getElementById('confirm-panel').style.display = 'none';
+}
+</script>
+{% endblock %}
